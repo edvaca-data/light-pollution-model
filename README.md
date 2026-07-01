@@ -49,3 +49,24 @@ python -m sqlite3 data/light_pollution.db < sql/02_analysis_queries.sql
 `notebooks/` will hold a Python (pandas/scikit-learn) rebuild of the substrate-specific
 polynomial regression models originally built in R, validated against the same
 122 held-out ground-truth points.
+
+## Phase 2: Python regression modeling (`notebooks/spatial_regression_analysis.ipynb`)
+
+Rebuilds the regression/validation methodology from the thesis in Python
+(scikit-learn), using a real train/test split and cross-validated polynomial
+degree selection. Because the original raster pixel-intensity data isn't part
+of the exportable dataset, this notebook models illuminance from spatial
+coordinates instead — a related but distinct (and honestly weaker) prediction
+problem, useful for demonstrating generalization testing on real data rather
+than reproducing the thesis's exact in-sample results.
+
+Key finding: a log1p transform on the target (justified by right-skewed lux
+distributions, skew 2.0-3.9) meaningfully improved prediction error across
+substrates. Pavement generalizes well from coordinates alone (test R² = 0.96);
+Field does not (test R² = -0.59), most likely because field brightness is driven
+by proximity to discrete light fixtures rather than a smooth spatial gradient.
+
+```bash
+pip install scikit-learn matplotlib nbformat
+jupyter notebook notebooks/spatial_regression_analysis.ipynb
+```
